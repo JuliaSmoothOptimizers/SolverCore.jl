@@ -30,6 +30,7 @@ const STATUSES = Dict(
   :max_eval => "maximum number of function evaluations",
   :max_iter => "maximum iteration",
   :max_time => "maximum elapsed time",
+  :norm_limit => "iterate norm exceeds the limit",
   :neg_pred => "negative predicted reduction",
   :not_desc => "not a descent direction",
   :small_residual => "small residual",
@@ -529,6 +530,7 @@ The keyword arguments may contain:
 - `prox_unbounded::Bool = false`: `true` if the regularizer is not prox bounded (default: `false`);
 - `parameter_too_large::Bool = false`: `true` if the parameters are loo large (default: `false`);
 - `unbounded::Bool = false`: `true` if the problem is unbounded (default: `false`);
+- `norm_limit::Bool = false` is `true` when the iterate norm exceeds its limit.
 - `neg_pred::Bool = false`: `true` if the predicted reduction is negative (default: `false`);
 - `not_desc::Bool = false`: `true` if the direction is not a descent direction (default: `false`);
 - `small_step::Bool = false`: `true` if the step is too small (default: `false`);
@@ -550,6 +552,7 @@ function get_status(
   prox_unbounded::Bool = false,
   parameter_too_large::Bool = false,
   unbounded::Bool = false,
+  norm_limit::Bool = false,
   neg_pred::Bool = false,
   not_desc::Bool = false,
   small_step::Bool = false,
@@ -569,6 +572,8 @@ function get_status(
     :infeasible
   elseif unbounded
     :unbounded
+  elseif norm_limit
+    :norm_limit
   elseif neg_pred
     :neg_pred
   elseif not_desc

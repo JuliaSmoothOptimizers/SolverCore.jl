@@ -1,3 +1,11 @@
+using LinearAlgebra, Logging
+using NLPModels, NLPModelsTest
+using SolverCore, Test
+
+if !isdefined(@__MODULE__, :DummySolver)
+  include("dummy-solver.jl")
+end
+
 function test_stats()
   show_statuses()
   nlp = HS10()
@@ -131,8 +139,9 @@ function test_stats()
     end
     n = 2
     x = ones(T, n) / n
-    set_status!(stats, :first_order)
+    set_status!(stats, :norm_limit)
     @test stats.status_reliable
+    @test getStatus(stats) == "iterate norm exceeds the limit"
     set_solution!(stats, x)
     @test stats.solution_reliable
     set_objective!(stats, obj(nlp, x))
@@ -168,6 +177,7 @@ test_stats()
   @test get_status(nlp, small_residual = true) == :small_residual
   @test get_status(nlp, infeasible = true) == :infeasible
   @test get_status(nlp, unbounded = true) == :unbounded
+  @test get_status(nlp, norm_limit = true) == :norm_limit
   @test get_status(nlp, neg_pred = true) == :neg_pred
   @test get_status(nlp, not_desc = true) == :not_desc
   @test get_status(nlp, small_step = true) == :small_step
@@ -190,6 +200,7 @@ end
   @test get_status(nlp, small_residual = true) == :small_residual
   @test get_status(nlp, infeasible = true) == :infeasible
   @test get_status(nlp, unbounded = true) == :unbounded
+  @test get_status(nlp, norm_limit = true) == :norm_limit
   @test get_status(nlp, stalled = true) == :stalled
   @test get_status(nlp, iter = 8, max_iter = 5) == :max_iter
   @test get_status(nlp, prox_unbounded = true) == :prox_unbounded
